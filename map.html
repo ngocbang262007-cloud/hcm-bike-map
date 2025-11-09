@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Bản đồ xe đạp HCM</title>
+  <style>
+    html, body { margin:0; padding:0; height:100%; overflow:hidden; }
+    #map { width:100%; height:100%; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script>
+    async function initMap() {
+      const hcm = { lat: 10.7769, lng: 106.7009 };
+      const map = new google.maps.Map(document.getElementById("map"), { zoom:13, center:hcm });
+
+      const response = await fetch('stations.json');
+      const stations = await response.json();
+
+      stations.forEach(station => {
+        const marker = new google.maps.Marker({
+          position:{ lat: station.lat, lng: station.lng },
+          map: map,
+          title: station.name
+        });
+        const infoWindow = new google.maps.InfoWindow({ content:`<b>${station.name}</b>` });
+        marker.addListener("click", ()=>infoWindow.open(map, marker));
+      });
+    }
+  </script>
+
+  <script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD2J-5SFigwlsiHcCGr1nBC8WWiYY_3uXE&callback=initMap"></script>
+</body>
+</html>
